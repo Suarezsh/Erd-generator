@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD Generator | SQL ↔ Diagram</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-database"></i>
+            <span>ERD Generator</span>
+        </div>
+        <nav>
+            <button id="btn-sql-to-diagram" class="nav-btn active">
+                <i class="fas fa-code"></i> SQL → Diagrama
+            </button>
+            <button id="btn-diagram-to-sql" class="nav-btn">
+                <i class="fas fa-diagram-project"></i> Diagrama → SQL
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Panel de Control</h3>
+            </div>
+            
+            <div id="sql-input-panel" class="panel active">
+                <label for="sql-input">Código MySQL</label>
+                <textarea id="sql-input" placeholder="CREATE TABLE usuarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    created_at TIMESTAMP
+);"></textarea>
+                <div class="actions">
+                    <button id="btn-generate-diagram" class="btn primary">
+                        <i class="fas fa-diagram-next"></i> Generar Diagrama
+                    </button>
+                    <button id="btn-clear-sql" class="btn secondary">
+                        <i class="fas fa-trash"></i> Limpiar
+                    </button>
+                </div>
+                <div class="example-links">
+                    <button id="btn-load-example" class="link-btn">
+                        <i class="fas fa-flask"></i> Cargar ejemplo
+                    </button>
+                </div>
+            </div>
+
+            <div id="diagram-builder-panel" class="panel">
+                <div class="table-creator">
+                    <h4>Nueva Tabla</h4>
+                    <input type="text" id="new-table-name" placeholder="Nombre de tabla">
+                    
+                    <div id="columns-list">
+                    </div>
+                    
+                    <button id="btn-add-column" class="btn small" style="margin-bottom: 10px;">
+                        <i class="fas fa-plus"></i> Agregar Columna
+                    </button>
+                    <button id="btn-save-table" class="btn primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Guardar Tabla
+                    </button>
+                </div>
+                
+                <div class="relations-creator" style="margin-top: 20px;">
+                    <h4>Crear Relación</h4>
+                    <div class="relation-form">
+                        <div>
+                            <label>Tabla Origen</label>
+                            <select id="rel-from-table">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Columna Origen</label>
+                            <select id="rel-from-column">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Tipo Relación</label>
+                            <select id="rel-type">
+                                <option value="1:1">Uno a Uno (1:1)</option>
+                                <option value="1:N">Uno a Muchos (1:N)</option>
+                                <option value="1:0">Uno a Cero (1:0)</option>
+                                <option value="1:0N">Uno a Cero-Muchos (1:0..*)</option>
+                                <option value="0:1">Cero a Uno (0:1)</option>
+                                <option value="0:N">Cero a Muchos (0:N)</option>
+                                <option value="0:0N">Cero a Cero-Muchos (0:0..*)</option>
+                                <option value="N:1">Muchos a Uno (N:1)</option>
+                                <option value="N:N">Muchos a Muchos (N:N)</option>
+                                <option value="N:0">Muchos a Cero (N:0)</option>
+                                <option value="N:0N">Muchos a Cero-Muchos (N:0..*)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Tabla Destino</label>
+                            <select id="rel-to-table">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Columna Destino</label>
+                            <select id="rel-to-column">
+                                <option value="">Seleccionar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="btn-add-relation" class="btn small" style="width: 100%;">
+                        <i class="fas fa-link"></i> Agregar Relación
+                    </button>
+                </div>
+                
+                <div class="actions" style="margin-top: 20px;">
+                    <button id="btn-generate-sql" class="btn primary">
+                        <i class="fas fa-code"></i> Generar SQL
+                    </button>
+                    <button id="btn-clear-diagram" class="btn secondary">
+                        <i class="fas fa-trash"></i> Limpiar Todo
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-tables-list">
+                <h4>Tablas Creadas (<span id="table-count">0</span>)</h4>
+                <ul id="tables-list">
+                </ul>
+            </div>
+        </aside>
+
+        <section class="workspace">
+            <div class="toolbar">
+                <div class="zoom-controls">
+                    <button id="btn-zoom-out" class="tool-btn" title="Alejar">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <span id="zoom-level">100%</span>
+                    <button id="btn-zoom-in" class="tool-btn" title="Acercar">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button id="btn-fit-view" class="tool-btn" title="Ajustar Vista">
+                        <i class="fas fa-compress"></i>
+                    </button>
+                </div>
+                <div class="export-controls">
+                    <button id="btn-export-png" class="tool-btn" title="Exportar PNG">
+                        <i class="fas fa-image"></i> PNG
+                    </button>
+                    <button id="btn-export-svg" class="tool-btn" title="Exportar SVG">
+                        <i class="fas fa-vector-square"></i> SVG
+                    </button>
+                    <button id="btn-export-sql" class="tool-btn" title="Copiar SQL">
+                        <i class="fas fa-copy"></i> SQL
+                    </button>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <div id="diagram-canvas" class="canvas">
+                    <div class="placeholder">
+                        <i class="fas fa-diagram-project"></i>
+                        <p>Ingresa código SQL o crea tu diagrama</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sql-output-panel" class="output-panel hidden">
+                <div class="output-header">
+                    <h4>SQL Generado</h4>
+                    <button id="btn-close-output" class="close-btn">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+                <pre id="sql-output"></pre>
+            </div>
+        </section>
+    </main>
+
+    <div id="edit-modal" class="edit-modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Tabla</h3>
+                <button id="btn-close-edit" class="close-btn">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="edit-panel">
+                    <label>Nombre de Tabla</label>
+                    <input type="text" id="edit-table-name">
+                </div>
+                <div class="edit-panel">
+                    <label>Columnas</label>
+                    <div id="edit-columns-list"></div>
+                    <button id="btn-edit-add-column" class="btn small" style="margin-top: 10px;">
+                        <i class="fas fa-plus"></i> Agregar Columna
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-cancel-edit" class="btn secondary">Cancelar</button>
+                <button id="btn-save-edit" class="btn primary">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/diagram.js"></script>
+    <script src="js/generator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
